@@ -1,8 +1,12 @@
+from decimal import Decimal
+from typing import List
+
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repository import product as product_repos
-from app.schemas.product_schemas import ProductPatch, ProductCreate, ProductResponse
+from app.repository import price_history as price_history_repos
+from app.schemas.product import ProductPatch, ProductCreate, ProductResponse
 
 async def create_product(product: ProductCreate, db: AsyncSession):
     check = await product_repos.get_product_by_sku(product.sku, db)
@@ -62,10 +66,26 @@ async def patch_product(product_id: int,
             status_code=404,
             detail=f"product with id - '{product_id}' not found"
         )
+
+    old_price = check_product.current_price
+    old_min_price = check_product.min_price
     patch = product.model_dump(exclude_unset=True)
+    # выводить JSON с только полями которые ввел клиент
+
+    # new_sku = await product_repos.get_product_by_sku(check_product.sku, db)
+    if "sku" in patch:
+        new_sku = patch["sku"]
+        existing_product = await product_repos.get_product_by_sku(new_sku, db)
+        if existing_product and existing_product.sku == patch["sku"]:
+            raise HTTPException(
+                status_code=400,
+                detail=f"продукт с sku -'{new_sku}' уже существует"
+            )
 
     for field, value in patch.items():
         setattr(check_product, field, value)
+    #     отслеживается изменения, и при их наличии
+    #    в patch изменяется check_product
 
     '''так как валидатор который проверял что бы было current_price > min_price
     не очень удобен для этой логике поэтому явно ввели что бы после изменений 
@@ -74,10 +94,39 @@ async def patch_product(product_id: int,
     if check_product.current_price < check_product.min_price:
         check_product.current_price = check_product.min_price
 
+    if old_price != check_product.current_price:
+        reasons = price_history_repos.create_reason(patch)
+        await price_history_repos.record_price_changes(product_id,
+                                                       old_price,
+                                                       check_product.current_price,
+                                                       reasons,
+                                                       db)
+
     await db.commit()
     await db.refresh(check_product)
 
     return check_product
+
+async def get_all_products(
+        limit: int,
+        offset: int,
+        db: AsyncSession) -> List[ProductResponse]:
+    products = await product_repos.get_all_products(limit, offset, db)
+    if not products:
+        raise HTTPException(
+            status_code=404,
+            detail="никаких продуктов не найдено"
+        )
+
+    """
+    сейчас все products это sql объекты, их надо будет 
+    перевести в pydantic"""
+
+    result = []
+    for product in products:
+        result.append(ProductResponse.model_validate(product))
+
+    return result
 
 
 

@@ -1,9 +1,11 @@
+from collections.abc import Sequence
 from decimal import Decimal
+from typing import List
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
 
-from app.schemas.product_schemas import ProductCreate, ProductPatch
+from app.schemas.product import ProductCreate, ProductPatch
 from database.models import Product
 
 async def get_product_by_id(product_id: int,
@@ -38,3 +40,12 @@ async def get_product_by_name(name: str,
     result = await db.execute(stmt)
     product = result.scalar_one_or_none()
     return product
+
+async def get_all_products(
+        limit: int,
+        offset: int,
+        db: AsyncSession) -> Sequence[Product]:
+    stmt = (select(Product).order_by(Product.id)
+            .limit(limit).offset(offset))
+    result = await db.execute(select(Product))
+    return result.scalars().all()

@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 #роуты
 from app.api.v1.product import router as product_router
+from app.api.v1.price_history import router as price_history_router
 
 from database.models import Base
 from database.engines import async_engine  #подключение к БД
@@ -20,4 +21,5 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 # tags нужны для Swagger (группировка)
-app.include_router(product_router, prefix="/api/v1", tags=["product"])
+app.include_router(product_router, prefix="/api/v1/product", tags=["product"])
+app.include_router(price_history_router, prefix="/api/v1/history", tags=["history"])

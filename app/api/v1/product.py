@@ -1,8 +1,10 @@
+from typing import List
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.util import await_only
 
-from app.schemas.product_schemas import ProductPatch, ProductResponse, ProductCreate
+from app.schemas.product import ProductPatch, ProductResponse, ProductCreate
 from app.service import product as product_service
 from app.dependency import get_db
 router = APIRouter()
@@ -29,3 +31,10 @@ async def patch_product(product_id: int,
                          product: ProductPatch,
                    db: AsyncSession = Depends(get_db)):
     return await product_service.patch_product(product_id, product, db)
+
+@router.get("/product/get_all_products", response_model=List[ProductResponse])
+async def get_all_products(
+        limit: int = 10,
+        offset: int = 0,
+        db: AsyncSession = Depends(get_db)):
+    return await product_service.get_all_products(limit, offset, db)

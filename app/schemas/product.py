@@ -2,7 +2,7 @@ from decimal import Decimal
 from typing import List
 
 from pydantic import BaseModel, Field, field_validator, ConfigDict, model_validator
-from datetime import datetime as dt
+from datetime import datetime as dt, datetime
 
 from sqlalchemy.engine import create
 
@@ -10,28 +10,6 @@ from database.models import PriceHistory
 
 #Request- Данные отправляются в БД(POST)
 #Response- Данные отправляются c БД клиенту(GETк)
-
-class PriceHistorySchema(BaseModel):
-    id: int
-    product_id: int
-    old_price: Decimal
-    new_price: Decimal
-    reason: str
-    created_at: dt
-
-    @field_validator('old_price')
-    def check_old_price_positive(cls, v):
-        if v <= 0:
-            raise ValueError('Price must be positive')
-        return v
-
-    @field_validator('new_price')
-    def check_new_price_positive(cls, v):
-        if v <= 0:
-            raise ValueError('Price must be positive')
-        return v
-
-    model_config = ConfigDict(from_attributes=True)
 
 # products:
 # - id
@@ -94,6 +72,7 @@ class ProductResponse(BaseModel):
     min_price: Decimal
     stock: int
     is_promoted: bool
+    created_at: datetime
 
     model_config = {"from_attributes": True}
 
@@ -103,7 +82,6 @@ class ProductPatch(BaseModel):
     name: str | None = Field(None, max_length=127)
     sku: str | None = Field(None, max_length=127)
     current_price: Decimal| None = None
-    min_price: Decimal| None = None
     min_price: Decimal| None = None
     stock: int| None = None
     is_promoted: bool| None = None

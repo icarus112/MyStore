@@ -25,6 +25,16 @@ class Product(Base):
     min_price: Mapped[Decimal] = mapped_column(Numeric(8,2), nullable=False)
     stock: Mapped[int] = mapped_column(Integer, nullable=False)
     is_promoted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[dt] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
+    )
+    updated_at: Mapped[dt] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
+    )
     price_history: Mapped[list["PriceHistory"]] = relationship(
         "PriceHistory", back_populates="product",
         cascade="all, delete-orphan"
@@ -66,7 +76,7 @@ class PriceHistory(Base):
     product_id: Mapped[int] = mapped_column(ForeignKey("product.id"), nullable=False)
     old_price: Mapped[Decimal] = mapped_column(Numeric(8,2), nullable=False)
     new_price: Mapped[Decimal] = mapped_column(Numeric(8,2), nullable=False)
-    reason: Mapped[str] = mapped_column(String(100), nullable=False)
+    reason: Mapped[str] = mapped_column(String(100), nullable=False, default="simple_update")
     created_at: Mapped[dt] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
