@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: postgres_MS
+    environment:
+      POSTGRES_DB: database_MS
+      POSTGRES_USER: db_urese
+      POSTGRES_PASSWORD: sapp12
+    ports:
+      - "5469:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U db_urese -d database_MS"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
