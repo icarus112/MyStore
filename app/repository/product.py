@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import List
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update
+from sqlalchemy import select, update, delete
 
 from app.schemas.product import ProductCreate, ProductPatch
 from database.models import Product
@@ -41,7 +41,7 @@ async def get_product_by_name(name: str,
     product = result.scalar_one_or_none()
     return product
 
-async def get_all_products(
+async def get_all_products_by_id(
         limit: int,
         offset: int,
         db: AsyncSession) -> Sequence[Product]:

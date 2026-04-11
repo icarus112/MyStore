@@ -107,11 +107,11 @@ async def patch_product(product_id: int,
 
     return check_product
 
-async def get_all_products(
+async def get_all_products_by_id(
         limit: int,
         offset: int,
         db: AsyncSession) -> List[ProductResponse]:
-    products = await product_repos.get_all_products(limit, offset, db)
+    products = await product_repos.get_all_products_by_id(limit, offset, db)
     if not products:
         raise HTTPException(
             status_code=404,
@@ -128,6 +128,22 @@ async def get_all_products(
 
     return result
 
+async def delete_product(product_id: int, db: AsyncSession) -> dict:
+    product = await product_repos.get_product_by_id(product_id, db)
+    if not product:
+        raise HTTPException(
+            status_code=404,
+            detail=f"product with id - '{product_id}' not found"
+        )
 
+    product_name = product.name
+    await db.delete(product)
+    await db.commit()
+
+    return {
+        "status": "success",
+        "product_id": product_id,
+        "product_name": product_name
+    }
 
 

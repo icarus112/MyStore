@@ -1,7 +1,7 @@
 from datetime import datetime as dt
 from decimal import Decimal
 
-from sqlalchemy import (Text, DateTime, ForeignKey, func, Integer, Boolean, String, Numeric)
+from sqlalchemy import (Text, DateTime, ForeignKey, func, Integer, Boolean, String, Numeric, UniqueConstraint)
 from sqlalchemy.ext.asyncio import AsyncAttrs
 from sqlalchemy.orm import relationship, DeclarativeBase, Mapped, mapped_column
 
@@ -54,6 +54,10 @@ class Product(Base):
 
 class CompetitorPrice(Base):
     __tablename__ = "competitor_price"
+
+    __table_args__ = (
+        UniqueConstraint("product_id", "competitor_name", name="uq_product_competitor"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, nullable=False)
     product_id: Mapped[int] = mapped_column(ForeignKey("product.id"), nullable=False)
