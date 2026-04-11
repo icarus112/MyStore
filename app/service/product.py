@@ -5,8 +5,10 @@ from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repository import product as product_repos
-from app.repository import price_history as price_history_repos
+from app.repository import price_history_and_log as price_history_and_log_repos
 from app.schemas.product import ProductPatch, ProductCreate, ProductResponse
+from app.schemas.price_history_and_log import LogCreate, LogResponse
+from app.enum import LogAction, LogEntityType
 
 async def create_product(product: ProductCreate, db: AsyncSession):
     check = await product_repos.get_product_by_sku(product.sku, db)
@@ -17,6 +19,13 @@ async def create_product(product: ProductCreate, db: AsyncSession):
         )
 
     new_product = await product_repos.create_product(product, db)
+    log = LogCreate(
+        entity_type=LogEntityType.PRODUCT,
+        action=LogAction.CREATED,
+        message=f"created : id-'{new_product.id}', sku-'{new_product.sku}'"
+    )
+
+    await price_history_and_log_repos.create_log(log, db)
 
     await db.commit()
     await db.refresh(new_product)
@@ -68,6 +77,14 @@ async def patch_product(product_id: int,
         )
 
     old_price = check_product.current_price
+    old_values = {
+        "name": check_product.name,
+        "sku": check_product.sku,
+        "current_price": check_product.current_price,
+        "min_price": check_product.min_price,
+        "stock": check_product.stock,
+        "is_promoted": check_product.is_promoted,
+    }
     old_min_price = check_product.min_price
     patch = product.model_dump(exclude_unset=True)
     # выводить JSON с только полями которые ввел клиент
@@ -95,12 +112,32 @@ async def patch_product(product_id: int,
         check_product.current_price = check_product.min_price
 
     if old_price != check_product.current_price:
-        reasons = price_history_repos.create_reason(patch)
-        await price_history_repos.record_price_changes(product_id,
-                                                       old_price,
-                                                       check_product.current_price,
-                                                       reasons,
-                                                       db)
+        reasons = price_history_and_log_repos.create_reason(patch)
+        await price_history_and_log_repos.record_price_changes(product_id,
+                                                               old_price,
+                                                               check_product.current_price,
+                                                               reasons,
+                                                               db)
+
+    changes = []
+    for field, old_value in old_values.items():
+        new_value = getattr(check_product, field)
+        if old_value != new_value:
+            changes.append(f"{field}: {old_value} -> {new_value}")
+
+    message = (
+        f"product_id={product_id} updated"
+        if not changes
+        else f"product_id={product_id}; " + ", ".join(changes)
+    )
+
+    log = LogCreate(
+        entity_type=LogEntityType.PRODUCT,
+        action=LogAction.UPDATED,
+        message=message
+    )
+
+    await price_history_and_log_repos.create_log(log, db)
 
     await db.commit()
     await db.refresh(check_product)
@@ -137,6 +174,15 @@ async def delete_product(product_id: int, db: AsyncSession) -> dict:
         )
 
     product_name = product.name
+
+    log = LogCreate(
+        entity_type=LogEntityType.PRODUCT,
+        action=LogAction.DELETED,
+        message=f"product_id={product_id} deleted"
+    )
+
+    await price_history_and_log_repos.create_log(log, db)
+
     await db.delete(product)
     await db.commit()
 

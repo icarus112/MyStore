@@ -97,6 +97,7 @@ class PriceHistory(Base):
 class Log(Base):
     __tablename__ = "log"
     id: Mapped[int] = mapped_column(primary_key=True, nullable=False)
+    entity_type: Mapped[str] = mapped_column(String(100), nullable=False)
     action: Mapped[str] = mapped_column(String(100), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[dt] = mapped_column(

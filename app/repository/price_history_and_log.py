@@ -1,11 +1,14 @@
 from decimal import Decimal
-from typing import List
+from typing import List, Sequence
 
-from sqlalchemy.ext.asyncio import AsyncSession, result
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+
+from app.schemas.price_history_and_log import LogCreate
+from database.models import Log
 from database.models import PriceHistory
-from app.enum.price_history import PRICE_CHANGE_ENUM
+from app.enum import PRICE_CHANGE_ENUM
 
 def create_reason(patch: dict) -> str:
     reasons = []
@@ -39,9 +42,29 @@ async def get_price_history_by_id(
         product_id: int,
         limit: int,
         offset: int,
-        db: AsyncSession) -> List[PriceHistory]:
+        db: AsyncSession) -> Sequence[PriceHistory]:
     stmt = (select(PriceHistory).
             order_by(PriceHistory.product_id).offset(offset).limit(limit))
     result = await db.execute(select(PriceHistory))
     return result.scalars().all()
 
+# ===========================================
+
+
+async def create_log(data: LogCreate, db: AsyncSession) -> Log:
+    log = Log(
+        entity_type=data.entity_type,
+        action=data.action,
+        message=data.message
+    )
+    db.add(log)
+    return log
+
+async def get_all_logs(
+        limit: int,
+        offset: int,
+        db: AsyncSession) -> Sequence[Log]:
+    stmt = (select(Log).order_by(Log.id)
+            .limit(limit).offset(offset))
+    result = await db.execute(stmt)
+    return result.scalars().all()

@@ -1,24 +1,9 @@
 from decimal import Decimal
-from typing import List
+from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, Field, field_validator, ConfigDict, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator, field_serializer
 from datetime import datetime as dt, datetime
 
-from sqlalchemy.engine import create
-
-from database.models import PriceHistory
-
-#Request- Данные отправляются в БД(POST)
-#Response- Данные отправляются c БД клиенту(GETк)
-
-# products:
-# - id
-# - name
-# - sku
-# - current_price
-# - min_price
-# - stock
-# - is_promoted
 class ProductCreate(BaseModel):
     name: str = Field(..., max_length=127)
     sku: str = Field(..., max_length=127)
@@ -75,6 +60,11 @@ class ProductResponse(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+    @field_serializer("created_at")
+    def serialize_created_at(self, value: datetime) -> str:
+        local_dt = value.astimezone(ZoneInfo("Europe/Moscow"))
+        return local_dt.strftime("%d.%m.%Y %H:%M")
 
 
 class ProductPatch(BaseModel):
