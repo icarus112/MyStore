@@ -51,3 +51,8 @@ async def get_all_comp_prices(
             .limit(limit).offset(offset))
     result = await db.execute(stmt)
     return result.scalars().all()
+
+async def get_all_comp_prices_repricing(db: AsyncSession) -> Sequence[CompetitorPrice] | None:
+    stmt = select(CompetitorPrice).order_by(CompetitorPrice.product_id)
+    result = await db.execute(stmt)
+    return result.scalars().all()

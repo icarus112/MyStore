@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import List, Sequence
 
-from sqlalchemy import select
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -64,7 +64,7 @@ async def get_all_logs(
         limit: int,
         offset: int,
         db: AsyncSession) -> Sequence[Log]:
-    stmt = (select(Log).order_by(Log.id)
+    stmt = (select(Log).order_by(desc(Log.id))
             .limit(limit).offset(offset))
     result = await db.execute(stmt)
     return result.scalars().all()

@@ -138,7 +138,6 @@ async def patch_product(product_id: int,
     )
 
     await price_history_and_log_repos.create_log(log, db)
-
     await db.commit()
     await db.refresh(check_product)
 

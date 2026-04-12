@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from decimal import Decimal
 from typing import List
+from unittest import result
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update, delete
@@ -48,4 +49,9 @@ async def get_all_products_by_id(
     stmt = (select(Product).order_by(Product.id)
             .limit(limit).offset(offset))
     result = await db.execute(select(Product))
+    return result.scalars().all()
+
+async def get_all_products_repricing(db: AsyncSession) -> Sequence[Product]:
+    stmt = select(Product).order_by(Product.id)
+    result = await db.execute(stmt)
     return result.scalars().all()
