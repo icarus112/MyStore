@@ -56,13 +56,14 @@ class CompetitorPrice(Base):
     __tablename__ = "competitor_price"
 
     __table_args__ = (
-        UniqueConstraint("product_id", "competitor_name", name="uq_product_competitor"),
+        UniqueConstraint("product_id", "url", name="uq_product_url"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, nullable=False)
     product_id: Mapped[int] = mapped_column(ForeignKey("product.id"), nullable=False)
     competitor_name: Mapped[str] = mapped_column(String(100), nullable=False)
     competitor_price: Mapped[Decimal] = mapped_column(Numeric(8,2), nullable=False)
+    url: Mapped[str] = mapped_column(String, nullable=True)
 
     product = relationship(
         "Product", back_populates="competitor_price"

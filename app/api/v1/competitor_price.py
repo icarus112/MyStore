@@ -28,12 +28,12 @@ async def get_competitor_price_by_product_id(
         db: AsyncSession = Depends(get_db)):
     return await competitor_price_service.get_by_product_id(product_id, db)
 
-@router.patch("/competitor_price/{product_id}", response_model=CompetitorPriceResponse)
+@router.patch("/competitor_price/{competitor_id}", response_model=CompetitorPriceResponse)
 async def patch_competitor_price(
-        product_id: int,
+        competitor_id: int,
         competitor_price_patch: CompetitorPricePatch,
         db: AsyncSession = Depends(get_db)):
-    return await competitor_price_service.patch_competitor_price(product_id,competitor_price_patch, db)
+    return await competitor_price_service.patch_competitor_price(competitor_id,competitor_price_patch, db)
 
 @router.get("/competitor_price/get/all", response_model=List[CompetitorPriceResponse])
 async def get_all_competitor_price(
@@ -42,6 +42,6 @@ async def get_all_competitor_price(
         db: AsyncSession = Depends(get_db)):
     return await competitor_price_service.get_all_comp_price(limit, offset, db)
 
-@router.delete("/product/{product_id}")
-async def delete_product_by_prod_id(product_id: int, db: AsyncSession = Depends(get_db)):
-    return await competitor_price_service.delete_product_by_prod_id(product_id, db)
+@router.delete("/product/{competitor_id}")
+async def delete_product_by_prod_id(competitor_id: int, db: AsyncSession = Depends(get_db)):
+    return await competitor_price_service.delete_product_by_id(competitor_id, db)

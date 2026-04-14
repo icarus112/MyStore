@@ -43,6 +43,14 @@ async def get_by_product_id(
     competitor_price_data = result.scalar_one_or_none()
     return competitor_price_data
 
+async def get_by_url(
+        url: str,
+        db: AsyncSession) -> CompetitorPrice | None:
+    stmt = (select(CompetitorPrice).where(CompetitorPrice.url == url))
+    result = await db.execute(stmt)
+    data = result.scalar_one_or_none()
+    return data
+
 async def get_all_comp_prices(
         limit: int,
         offset: int,

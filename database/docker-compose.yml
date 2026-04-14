@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:16
-    container_name: postgres_MS
+#    container_name: postgres_MS
     environment:
       POSTGRES_DB: database_MS
       POSTGRES_USER: db_urese
@@ -9,7 +9,7 @@ services:
     ports:
       - "5469:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - ms_pgdata:/var/lib/postgresql/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U db_urese -d database_MS"]
@@ -18,4 +18,4 @@ services:
       retries: 20
 
 volumes:
-  pgdata:
+  ms_pgdata:

@@ -66,28 +66,28 @@ class LogCreate(BaseModel):
     message: str
 
     @field_validator("entity_type")
-    def name_not_empty(cls, v: str) -> str:
+    def entity_type_not_empty(cls, v: str) -> str:
         v = v.strip()
 
         if not v:
-            raise ValueError("name can't be empty")
+            raise ValueError("entity_type can't be empty")
 
         return v
 
     @field_validator("action")
-    def name_not_empty(cls, v: str) -> str:
+    def action_not_empty(cls, v: str) -> str:
         v = v.strip()
 
         if not v:
-            raise ValueError("name can't be empty")
+            raise ValueError("action can't be empty")
 
         return v
 
     @field_validator("message")
-    def name_not_empty(cls, v: str) -> str:
+    def message_not_empty(cls, v: str) -> str:
         v = v.strip()
 
         if not v:
-            raise ValueError("name can't be empty")
+            raise ValueError("message can't be empty")
 
         return v
